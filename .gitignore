@@ -1,0 +1,25 @@
+# Secrets & credentials
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+service-account*.json
+token.json
+.clasprc.json
+
+# Local runtime / databases / generated uploads
+*.db
+*.sqlite
+*.sqlite3
+local-data/
+uploads/
+generated-pdfs/
+__pycache__/
+*.pyc
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRCW Final-Year Project Monitoring Portal</title>
+  <?!= include('Styles'); ?>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <h1>SRCW Final-Year Project Monitoring Portal</h1>
+      <div class="brand-sub">Department of B.Sc. Computer Science | Academic Year 2026–2027 (Sem VI) | Completion: 28 Feb 2027 | Demo: 1 Mar 2027</div>
+    </div>
+    <div class="user-bar">
+      <span id="envBadge" class="env-badge hidden">LOCAL TEST MODE</span>
+      <span id="userPill" class="role-pill hidden"></span>
+      <button id="logoutBtn" class="btn sm secondary hidden" type="button" onclick="logoutPortal()">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login View -->
+    <section id="loginView" class="login-shell">
+      <div class="card">
+        <h2>Official College Sign-In (<code>@srcw.ac.in</code>)</h2>
+        <p style="color: var(--muted); font-size: 13.5px;">
+          Access is restricted to registered and active <strong>@srcw.ac.in</strong> Google Workspace accounts.
+          No portal password is stored or requested.
+        </p>
+        <div id="authMessage" class="alert info">Checking server session...</div>
+
+        <div id="localAuthBox" class="hidden">
+          <div class="alert warn" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <strong>Localhost Dynamic SQLite Mode:</strong> Select a synthetic test account below or test any email address (including external <code>@gmail.com</code>, unregistered <code>@srcw.ac.in</code>, or inactive accounts) to verify server-side authentication rules.
+            </div>
+            <a class="btn sm teal" href="/download-project.zip" style="text-decoration:none;">Download Complete Project (.zip)</a>
+          </div>
+          <div id="quickAccounts" class="quick-accounts"></div>
+          <form onsubmit="handleLocalLogin(event)" class="form-row" style="align-items: end;">
+            <div>
+              <label for="loginEmailInput">Test Email Verification (AUTH-01 .. AUTH-04)</label>
+              <input id="loginEmailInput" type="email" placeholder="e.g. student.cs01@srcw.ac.in or user@gmail.com" required />
+            </div>
+            <div>
+              <button class="btn" type="submit">Verify &amp; Sign In on Server</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main App Shell -->
+    <section id="appView" class="hidden">
+      <div id="roleBanner"></div>
+      <div id="appTabs" class="tabs"></div>
+      <div id="appContent"></div>
+    </section>
+  </main>
+
+  <!-- Student Dossier / Review Modal -->
+  <div id="dossierModal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="margin:0;">Student Project Dossier</h3>
+        <button class="btn sm secondary" type="button" onclick="closeModal()">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <?!= include('AppJs'); ?>
+</body>
+</html>

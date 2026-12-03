@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRCW Project Portal — Auth PoC</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #173f5f;
+      --accent: #20639b;
+      --ok-bg: #e6f4ea;
+      --ok-fg: #137333;
+      --err-bg: #fce8e6;
+      --err-fg: #c5221f;
+      --warn-bg: #fef7e0;
+      --warn-fg: #b06000;
+      --border: #d9e2ec;
+    }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #102a43;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 680px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(16, 42, 67, 0.08);
+    }
+    .brand {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 6px 0 8px;
+      font-size: 22px;
+      color: var(--primary);
+    }
+    p.sub {
+      margin: 0 0 20px;
+      color: #486581;
+      font-size: 14px;
+    }
+    .status-box {
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+    .ok { background: var(--ok-bg); color: var(--ok-fg); border-color: #a8dab5; }
+    .err { background: var(--err-bg); color: var(--err-fg); border-color: #f6aea9; }
+    .warn { background: var(--warn-bg); color: var(--warn-fg); border-color: #fdd663; }
+    pre {
+      background: #102a43;
+      color: #f0f4f8;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent); }
+    .checklist {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: #334e68;
+    }
+    .checklist li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">Sri Ramakrishna College of Arts &amp; Science for Women (SRCW)</div>
+    <h1>Final-Year Project Portal — Auth Proof of Concept</h1>
+    <p class="sub">
+      Verifies Google Workspace identity strictly on the server (no portal password field, no client-supplied email).
+    </p>
+
+    <div id="statusBox" class="status-box warn">Checking server identity...</div>
+    <button type="button" onclick="recheck()">Re-verify Session on Server</button>
+
+    <h3>Server Response Payload</h3>
+    <pre id="payload"></pre>
+
+    <div class="checklist">
+      <strong>Required PoC Tests (Section 4.1 &amp; Section 13):</strong>
+      <ul>
+        <li><strong>AUTH-01:</strong> Registered active <code>@srcw.ac.in</code> user &rarr; Expected: <code>AUTHORIZED</code> + mapped Role.</li>
+        <li><strong>AUTH-02:</strong> External <code>@gmail.com</code> account &rarr; Expected: Blocked by domain / Workspace access.</li>
+        <li><strong>AUTH-03:</strong> Unregistered <code>@srcw.ac.in</code> account &rarr; Expected: <code>UNREGISTERED_USER</code>.</li>
+        <li><strong>AUTH-04:</strong> Registered <code>INACTIVE</code> account &rarr; Expected: <code>INACTIVE_USER</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const initialAuth = <?!= authResult ?>;
+
+    function render(res) {
+      const box = document.getElementById('statusBox');
+      const payload = document.getElementById('payload');
+      payload.textContent = JSON.stringify(res, null, 2);
+
+      if (res && res.authenticated) {
+        box.className = 'status-box ok';
+        box.innerHTML =
+          '<strong>AUTHORIZED (' + escapeHtml(res.user.role) + ')</strong><br>' +
+          'Signed in as: <code>' + escapeHtml(res.user.email) + '</code> (' +
+          escapeHtml(res.user.displayName) + ')';
+      } else if (res && res.code === 'IDENTITY_UNAVAILABLE') {
+        box.className = 'status-box warn';
+        box.innerHTML = '<strong>IDENTITY_UNAVAILABLE</strong><br>' + escapeHtml(res.message);
+      } else {
+        box.className = 'status-box err';
+        box.innerHTML =
+          '<strong>ACCESS DENIED (' + escapeHtml((res && res.code) || 'ERROR') + ')</strong><br>' +
+          escapeHtml((res && res.message) || 'Unknown error');
+      }
+    }
+
+    function recheck() {
+      google.script.run
+        .withSuccessHandler(render)
+        .withFailureHandler(function (err) {
+          render({ authenticated: false, code: 'RPC_ERROR', message: err.message || String(err) });
+        })
+        .checkSessionStatus();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function (m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      });
+    }
+
+    render(initialAuth);
+  </script>
+</body>
+</html>
